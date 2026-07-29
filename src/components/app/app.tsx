@@ -18,11 +18,24 @@ import {
 import { IngredientDetails, OrderInfo } from '@components';
 import { Route, Routes, useLocation } from 'react-router-dom';
 
+import { useSelector, useDispatch } from '../../services/store';
+import { useEffect } from 'react';
+import { fetchIngredients } from '@slices/ingredientsSlice';
+
 const App = () => {
   /** TODO: взять переменные из стора */
-  const isIngredientsLoading = false;
-  const ingredients = [];
-  const error = null;
+  const ingredients = useSelector((state) => state.ingredients.ingredients);
+  const isIngredientsLoading = useSelector(
+    (state) => state.ingredients.isLoading
+  );
+  const error = useSelector((state) => state.ingredients.error);
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchIngredients());
+  }, [dispatch]);
+
   const location = useLocation();
   const background = location.state?.background;
 
