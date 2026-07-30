@@ -3,6 +3,7 @@ import styles from './app.module.css';
 
 import { AppHeader } from '@components';
 import { Preloader } from '@ui';
+import { ProtectedRoute } from '../protected-route/protected-route';
 
 import {
   ConstructorPage,
@@ -21,6 +22,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from '../../services/store';
 import { useEffect } from 'react';
 import { fetchIngredients } from '@slices/ingredientsSlice';
+import { checkUserAuth } from '@slices/userSlice';
 
 const App = () => {
   /** TODO: взять переменные из стора */
@@ -34,6 +36,10 @@ const App = () => {
 
   useEffect(() => {
     dispatch(fetchIngredients());
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(checkUserAuth());
   }, [dispatch]);
 
   const location = useLocation();
@@ -72,11 +78,32 @@ const App = () => {
         <Route path='/register' element={<Register />} />
         <Route path='/forgot-password' element={<ForgotPassword />} />
         <Route path='/reset-password' element={<ResetPassword />} />
-        <Route path='/profile' element={<Profile />} />
-        <Route path='/profile/orders' element={<ProfileOrders />} />
+        <Route
+          path='/profile'
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/profile/orders'
+          element={
+            <ProtectedRoute>
+              <ProfileOrders />
+            </ProtectedRoute>
+          }
+        />
         <Route path='/ingredients/:id' element={<IngredientDetails />} />
         <Route path='/feed/:number' element={<OrderInfo />} />
-        <Route path='/profile/orders/:number' element={<OrderInfo />} />
+        <Route
+          path='/profile/orders/:number'
+          element={
+            <ProtectedRoute>
+              <OrderInfo />
+            </ProtectedRoute>
+          }
+        />
         <Route path='*' element={<NotFound404 />} />
       </Routes>
 
@@ -84,7 +111,14 @@ const App = () => {
         <Routes>
           <Route path='/ingredients/:id' element={<IngredientDetails />} />
           <Route path='/feed/:number' element={<OrderInfo />} />
-          <Route path='/profile/orders/:number' element={<OrderInfo />} />
+          <Route
+            path='/profile/orders/:number'
+            element={
+              <ProtectedRoute>
+                <OrderInfo />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       )}
     </div>

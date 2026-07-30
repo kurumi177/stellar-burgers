@@ -1,5 +1,11 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import ingredientsReducer from './slices/ingredientsSlice';
+import userSlice from '@slices/userSlice';
+import burgerConstructorSlice from '@slices/constructorSlice';
+import orderReducer from '@slices/orderSlice';
+import feedReducer from '@slices/feedSlice';
+import profileOrdersReducer from '@slices/profileOrdersSlice';
+
 import {
   TypedUseSelectorHook,
   useDispatch as dispatchHook,
@@ -7,7 +13,12 @@ import {
 } from 'react-redux';
 
 const rootReducer = combineReducers({
-  ingredients: ingredientsReducer
+  ingredients: ingredientsReducer,
+  user: userSlice,
+  burgers: burgerConstructorSlice,
+  order: orderReducer,
+  feed: feedReducer,
+  profileOrders: profileOrdersReducer
 });
 
 const store = configureStore({
