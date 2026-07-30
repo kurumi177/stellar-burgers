@@ -4,6 +4,7 @@ import styles from './app.module.css';
 import { AppHeader } from '@components';
 import { Preloader } from '@ui';
 import { ProtectedRoute } from '../protected-route/protected-route';
+import { OnlyUnAuth } from '../only-un-auth/only-un-auth';
 
 import {
   ConstructorPage,
@@ -16,8 +17,8 @@ import {
   ProfileOrders,
   NotFound404
 } from '@pages';
-import { IngredientDetails, OrderInfo } from '@components';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { IngredientDetails, OrderInfo, Modal } from '@components';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { useSelector, useDispatch } from '../../services/store';
 import { useEffect } from 'react';
@@ -33,6 +34,7 @@ const App = () => {
   const error = useSelector((state) => state.ingredients.error);
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   useEffect(() => {
     dispatch(fetchIngredients());
@@ -44,6 +46,10 @@ const App = () => {
 
   const location = useLocation();
   const background = location.state?.background;
+
+  const closeModal = () => {
+    navigate(-1);
+  };
 
   return (
     <div className={styles.app}>
@@ -74,10 +80,38 @@ const App = () => {
         />
 
         <Route path='/feed' element={<Feed />} />
-        <Route path='/login' element={<Login />} />
-        <Route path='/register' element={<Register />} />
-        <Route path='/forgot-password' element={<ForgotPassword />} />
-        <Route path='/reset-password' element={<ResetPassword />} />
+        <Route
+          path='/login'
+          element={
+            <OnlyUnAuth>
+              <Login />
+            </OnlyUnAuth>
+          }
+        />
+        <Route
+          path='/register'
+          element={
+            <OnlyUnAuth>
+              <Register />
+            </OnlyUnAuth>
+          }
+        />
+        <Route
+          path='/forgot-password'
+          element={
+            <OnlyUnAuth>
+              <ForgotPassword />
+            </OnlyUnAuth>
+          }
+        />
+        <Route
+          path='/reset-password'
+          element={
+            <OnlyUnAuth>
+              <ResetPassword />
+            </OnlyUnAuth>
+          }
+        />
         <Route
           path='/profile'
           element={
@@ -109,13 +143,29 @@ const App = () => {
 
       {background && (
         <Routes>
-          <Route path='/ingredients/:id' element={<IngredientDetails />} />
-          <Route path='/feed/:number' element={<OrderInfo />} />
+          <Route
+            path='/ingredients/:id'
+            element={
+              <Modal title='Детали ингредиента' onClose={closeModal}>
+                <IngredientDetails />
+              </Modal>
+            }
+          />
+          <Route
+            path='/feed/:number'
+            element={
+              <Modal title='' onClose={closeModal}>
+                <OrderInfo />
+              </Modal>
+            }
+          />
           <Route
             path='/profile/orders/:number'
             element={
               <ProtectedRoute>
-                <OrderInfo />
+                <Modal title='' onClose={closeModal}>
+                  <OrderInfo />
+                </Modal>
               </ProtectedRoute>
             }
           />

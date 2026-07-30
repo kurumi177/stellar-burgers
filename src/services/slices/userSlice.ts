@@ -1,13 +1,15 @@
 import { TUser } from '@utils-types';
-import { getUserApi } from '@api';
-import { createAsyncThunk } from '@reduxjs/toolkit';
-import { loginUserApi, TLoginData } from '@api';
-import { setCookie } from '../../utils/cookie';
-import { TRegisterData } from '@api';
-import { registerUserApi } from '@api';
-import { deleteCookie } from '../../utils/cookie';
-import { logoutApi } from '@api';
-import { createSlice } from '@reduxjs/toolkit';
+import {
+  getUserApi,
+  loginUserApi,
+  registerUserApi,
+  logoutApi,
+  updateUserApi,
+  TLoginData,
+  TRegisterData
+} from '@api';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { setCookie, deleteCookie } from '../../utils/cookie';
 
 interface UserState {
   user: TUser | null;
@@ -57,6 +59,14 @@ export const logoutUser = createAsyncThunk('user/logoutUser', async () => {
   localStorage.removeItem('refreshToken');
 });
 
+export const updateUser = createAsyncThunk(
+  'user/updateUser',
+  async (userData: Partial<TRegisterData>) => {
+    const data = await updateUserApi(userData);
+    return data.user;
+  }
+);
+
 export const userSlice = createSlice({
   name: 'user',
   initialState,
@@ -73,7 +83,7 @@ export const userSlice = createSlice({
         state.isLoading = false;
         state.user = action.payload;
       })
-      .addCase(checkUserAuth.rejected, (state, action) => {
+      .addCase(checkUserAuth.rejected, (state) => {
         state.isAuthChecked = true;
         state.isLoading = false;
         state.error = null;
@@ -115,7 +125,7 @@ export const userSlice = createSlice({
         state.error = null;
         state.isLoading = true;
       })
-      .addCase(logoutUser.fulfilled, (state, action) => {
+      .addCase(logoutUser.fulfilled, (state) => {
         state.error = null;
         state.isAuthChecked = true;
         state.isLoading = false;
@@ -124,6 +134,20 @@ export const userSlice = createSlice({
       .addCase(logoutUser.rejected, (state, action) => {
         state.error = action.error.message ?? 'Не удалось выйти!';
         state.isAuthChecked = true;
+        state.isLoading = false;
+      })
+
+      .addCase(updateUser.pending, (state) => {
+        state.error = null;
+        state.isLoading = true;
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
+        state.error = null;
+        state.isLoading = false;
+        state.user = action.payload;
+      })
+      .addCase(updateUser.rejected, (state, action) => {
+        state.error = action.error.message ?? 'Не удалось обновить профиль!';
         state.isLoading = false;
       });
   }
