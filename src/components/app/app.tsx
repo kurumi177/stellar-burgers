@@ -38,9 +38,6 @@ const App = () => {
 
   useEffect(() => {
     dispatch(fetchIngredients());
-  }, [dispatch]);
-
-  useEffect(() => {
     dispatch(checkUserAuth());
   }, [dispatch]);
 

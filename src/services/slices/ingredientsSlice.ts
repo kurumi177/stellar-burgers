@@ -10,10 +10,7 @@ interface IngredientsState {
 
 export const fetchIngredients = createAsyncThunk(
   'ingredients/fetchIngredients',
-  async () => {
-    const data = await getIngredientsApi();
-    return data;
-  }
+  getIngredientsApi
 );
 
 const initialState: IngredientsState = {
@@ -25,20 +22,7 @@ const initialState: IngredientsState = {
 export const ingredientsSlice = createSlice({
   name: 'ingredients',
   initialState,
-  reducers: {
-    //Когда будете проверять, пожалуйста, скажите: избыточно ли тут писать reducers или можно обойтись только extraReducers и createAsyncThunk?
-    setIsLoading(state, action) {
-      state.isLoading = action.payload;
-    },
-
-    setError(state, action) {
-      state.error = action.payload;
-    },
-
-    setIngredients(state, action) {
-      state.ingredients = action.payload;
-    }
-  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchIngredients.pending, (state) => {
@@ -56,8 +40,5 @@ export const ingredientsSlice = createSlice({
       });
   }
 });
-
-export const { setIsLoading, setError, setIngredients } =
-  ingredientsSlice.actions;
 
 export default ingredientsSlice.reducer;
