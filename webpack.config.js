@@ -71,6 +71,7 @@ module.exports = {
       '.jpg'
     ],
     alias: {
+      '@slices': path.resolve(__dirname, './src/services/slices'),
       '@pages': path.resolve(__dirname, './src/pages'),
       '@components': path.resolve(__dirname, './src/components'),
       '@ui': path.resolve(__dirname, './src/components/ui'),
@@ -83,7 +84,9 @@ module.exports = {
   },
   output: {
     path: path.resolve(__dirname, './dist'),
-    filename: 'bundle.js'
+    filename: 'bundle.js',
+    publicPath: '/'
+    
   },
   devServer: {
     static: path.join(__dirname, './dist'),

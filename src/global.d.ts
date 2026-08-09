@@ -9,4 +9,5 @@ declare module 'react' {
     onPointerEnterCapture?: (e: React.PointerEvent<T>) => void;
     onPointerLeaveCapture?: (e: React.PointerEvent<T>) => void;
   }
+  declare module '*.css';
 }
