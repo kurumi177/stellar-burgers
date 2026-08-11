@@ -5,14 +5,24 @@ test.beforeEach(async ({ page }) => {
     url: '**/api/ingredients',
     update: false,
   });
+
+  await page.routeFromHAR('./tests/hars/user.har', {
+    url: '**/auth/user',
+    update: false,
+  });
+
   await page.goto('/');
 });
 
 test.describe('Добавление ингредиентов в конструктор', () => {
   test('добавление ингредиента (булки) в конструктор', async ({ page }) => {
     const bun = page.getByTestId('ingredient-bun').first();
+    const bunName = await bun.locator('p.text_type_main-default').innerText();
+
     await bun.getByRole('button', { name: 'Добавить' }).click();
+
     await expect(page.getByTestId('constructor-bun-top')).toBeVisible();
+    await expect(page.getByTestId('constructor-bun-top')).toContainText(bunName);
   });
 
   test('добавление ингредиента (начинки) в конструктор', async ({ page }) => {
@@ -71,11 +81,6 @@ test.describe('Оформление заказа', () => {
       },
     ]);
 
-    await page.routeFromHAR('./tests/hars/user.har', {
-      url: '**/auth/user',
-      update: false,
-    });
-
     await page.routeFromHAR('./tests/hars/order.har', {
       url: '**/orders',
       update: false,
@@ -98,12 +103,16 @@ test.describe('Оформление заказа', () => {
 
     await page.getByTestId('order-button').click();
 
-    await expect(page.getByTestId('modal')).toBeVisible();
-    await expect(page.getByText('109014')).toBeVisible({ timeout: 15000 });
+    const modal = page.getByTestId('modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.getByText('109014')).toBeVisible({ timeout: 15000 });
 
     await expect(page.getByTestId('constructor-bun-top')).not.toBeVisible();
     await expect(page.getByTestId('constructor-ingredients')).not.toContainText(
       await main1.locator('p.text_type_main-default').innerText()
+    );
+    await expect(page.getByTestId('constructor-ingredients')).not.toContainText(
+      await main2.locator('p.text_type_main-default').innerText()
     );
 
     await page.getByTestId('modal-close-button').click();
