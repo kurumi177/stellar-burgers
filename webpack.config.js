@@ -89,10 +89,13 @@ module.exports = {
     
   },
   devServer: {
-    static: path.join(__dirname, './dist'),
-    compress: true,
-    historyApiFallback: true,
-    port: 4000,
-    open: true
+      static: path.join(__dirname, './dist'),
+      compress: true,
+      historyApiFallback: true,
+      port: 4000,
+      open: true,
+      client: {
+        overlay: false
+      }
   }
 };
